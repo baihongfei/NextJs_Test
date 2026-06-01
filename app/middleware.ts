@@ -1,30 +1,64 @@
 import { NextResponse } from 'next/server';
 import type { NextRequest } from 'next/server';
 import { getToken } from '../lib/auth';
+import { ROLE_PERMISSIONS, Role, Permission } from '../types/permission';
 
-// 需要登录的路由
-const protectedRoutes = ['/dashboard', '/profile', '/settings'];
-// 登录/注册路由
 const authRoutes = ['/login', '/register'];
+
+const routePermissionMap: Record<string, Permission> = {
+  '/dashboard': 'dashboard:view',
+  '/profile': 'profile:view',
+  '/settings': 'settings:view',
+  '/users': 'users:view',
+  '/roles': 'roles:view',
+  '/permissions': 'permissions:view',
+};
 
 export function middleware(request: NextRequest) {
   const token = getToken();
   const path = request.nextUrl.pathname;
 
-  // 已登录用户访问登录/注册页，跳转到仪表盘
   if (token && authRoutes.some(route => path.startsWith(route))) {
     return NextResponse.redirect(new URL('/dashboard', request.url));
   }
 
-  // 未登录用户访问受保护路由，跳转到登录页
-  if (!token && protectedRoutes.some(route => path.startsWith(route))) {
-    return NextResponse.redirect(new URL('/login', request.url));
+  if (!token) {
+    const isProtectedRoute = Object.keys(routePermissionMap).some(route => 
+      path.startsWith(route)
+    );
+    
+    if (isProtectedRoute) {
+      return NextResponse.redirect(new URL('/login', request.url));
+    }
+  }
+
+  if (token && path !== '/login' && path !== '/register') {
+    const userInfo = getUserInfoFromToken(token);
+    if (userInfo) {
+      const requiredPermission = routePermissionMap[path];
+      if (requiredPermission) {
+        const userPermissions = ROLE_PERMISSIONS[userInfo.role as Role] || [];
+        if (!userPermissions.includes(requiredPermission)) {
+          return NextResponse.redirect(new URL('/dashboard', request.url));
+        }
+      }
+    }
   }
 
   return NextResponse.next();
 }
 
-// 匹配需要中间件处理的路由
+function getUserInfoFromToken(token: string): any {
+  try {
+    const userStr = typeof window !== 'undefined' 
+      ? localStorage.getItem('admin_user') || sessionStorage.getItem('admin_user')
+      : null;
+    return userStr ? JSON.parse(userStr) : null;
+  } catch {
+    return null;
+  }
+}
+
 export const config = {
   matcher: ['/((?!api|_next/static|_next/image|favicon.ico).*)']
 };

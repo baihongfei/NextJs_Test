@@ -3,31 +3,38 @@
 import { createContext, useContext, useEffect, useState } from 'react';
 import i18n from '../i18n';
 
-type Language = 'zh' | 'en';
-
 interface LanguageContextType {
-  language: Language;
-  changeLanguage: (lang: Language) => void;
+  language: 'zh' | 'en';
+  changeLanguage: (lang: 'zh' | 'en') => void;
+  isInitialized: boolean;
 }
 
 const LanguageContext = createContext<LanguageContextType | undefined>(undefined);
 
 export const LanguageProvider = ({ children }: { children: React.ReactNode }) => {
-  const [language, setLanguage] = useState<Language>('zh');
+  const [language, setLanguage] = useState<'zh' | 'en'>('zh');
+  const [isInitialized, setIsInitialized] = useState(false);
 
   useEffect(() => {
-    // 初始化语言
-    const currentLang = i18n.language as Language;
-    setLanguage(currentLang || 'zh');
+    const initLanguage = () => {
+      const storedLang = localStorage.getItem('i18nextLng') as 'zh' | 'en';
+      const detectedLang = (storedLang || 'zh') as 'zh' | 'en';
+      setLanguage(detectedLang);
+      i18n.changeLanguage(detectedLang);
+      setIsInitialized(true);
+    };
+
+    initLanguage();
   }, []);
 
-  const changeLanguage = (lang: Language) => {
+  const changeLanguage = (lang: 'zh' | 'en') => {
     i18n.changeLanguage(lang);
     setLanguage(lang);
+    localStorage.setItem('i18nextLng', lang);
   };
 
   return (
-    <LanguageContext.Provider value={{ language, changeLanguage }}>
+    <LanguageContext.Provider value={{ language, changeLanguage, isInitialized }}>
       {children}
     </LanguageContext.Provider>
   );

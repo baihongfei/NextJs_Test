@@ -7,7 +7,7 @@ import { useAuth } from '../../../context/AuthContext';
 import { AlertCircle, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const { login, loading } = useAuth();
   const [form, setForm] = useState({
     username: '',
@@ -29,7 +29,6 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    // 表单验证
     if (!form.username) {
       setError(t('required'));
       return;
@@ -50,16 +49,19 @@ export default function LoginPage() {
     } catch (err) {
       setError('Network error');
     } finally {
-      // 🌟 确保无论成功/失败都重置submitting状态
       setSubmitting(false);
     }
   };
+
+  const title = i18n.language === 'zh' ? '后台管理系统' : 'Admin System';
 
   return (
     <div className="min-h-screen flex items-center justify-center bg-gray-50">
       <div className="w-full max-w-md bg-white rounded-xl shadow-lg p-8">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">{t('adminSystem')}</h1>
+          <h1 className="text-3xl font-bold text-gray-800" suppressHydrationWarning>
+            {title}
+          </h1>
           <p className="text-gray-500 mt-2">{t('welcome')}</p>
         </div>
 
