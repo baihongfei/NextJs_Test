@@ -1,7 +1,6 @@
 'use client';
 
 import { useState } from 'react';
-import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { useAuth } from '../../../context/AuthContext';
 import { AlertCircle, Loader2 } from 'lucide-react';
@@ -47,7 +46,7 @@ export default function LoginPage() {
         setError(t(result.message));
       }
     } catch (err) {
-      setError('Network error');
+      setError(t('error'));
     } finally {
       setSubmitting(false);
     }
@@ -115,9 +114,9 @@ export default function LoginPage() {
               />
               <span className="text-sm text-gray-600">{t('rememberMe')}</span>
             </label>
-            <Link href="#" className="text-sm text-blue-600 hover:text-blue-800">
+            <span className="text-sm text-blue-600 hover:text-blue-800 cursor-not-allowed opacity-60">
               {t('forgotPassword')}
-            </Link>
+            </span>
           </div>
 
           <button
@@ -134,13 +133,6 @@ export default function LoginPage() {
               t('login')
             )}
           </button>
-
-          <div className="text-center text-sm text-gray-600 mt-4">
-            {t('noAccount')}{' '}
-            <Link href="/register" className="text-blue-600 hover:text-blue-800 font-medium">
-              {t('register')}
-            </Link>
-          </div>
         </form>
       </div>
     </div>

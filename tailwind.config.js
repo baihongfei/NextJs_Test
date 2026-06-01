@@ -1,12 +1,20 @@
 /** @type {import('tailwindcss').Config} */
 module.exports = {
   content: [
-    './app/**/*.{js,ts,jsx,tsx,mdx}', // 扫描 app 目录下所有文件
-    './context/**/*.{js,ts,jsx,tsx}',  // 扫描 context 目录
-    './lib/**/*.{js,ts}',              // 扫描 lib 目录
+    './app/**/*.{js,ts,jsx,tsx,mdx}',
+    './context/**/*.{js,ts,jsx,tsx}',
+    './lib/**/*.{js,ts}',
+    './components/**/*.{js,ts,jsx,tsx}',
   ],
+  darkMode: 'class',
   theme: {
-    extend: {},
+    extend: {
+      fontSize: {
+        'font-small': '14px',
+        'font-medium': '16px',
+        'font-large': '18px',
+      },
+    },
   },
   plugins: [],
 }

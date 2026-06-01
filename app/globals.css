@@ -4,8 +4,6 @@
 @tailwind components;
 @tailwind utilities;
 
-/* 保留你的自定义样式（滚动条、动画等） */
-
 ::-webkit-scrollbar {
     width: 6px;
     height: 6px;
@@ -13,7 +11,10 @@
 
 ::-webkit-scrollbar-track {
     background: #f1f1f1;
-    border-radius: 3px;
+}
+
+.dark ::-webkit-scrollbar-track {
+    background: #374151;
 }
 
 ::-webkit-scrollbar-thumb {
@@ -21,8 +22,16 @@
     border-radius: 3px;
 }
 
+.dark ::-webkit-scrollbar-thumb {
+    background: #6b7280;
+}
+
 ::-webkit-scrollbar-thumb:hover {
     background: #a8a8a8;
+}
+
+.dark ::-webkit-scrollbar-thumb:hover {
+    background: #9ca3af;
 }
 
 @keyframes fadeIn {
@@ -36,4 +45,45 @@
 
 .animate-fadeIn {
     animation: fadeIn 0.3s ease-in-out;
+}
+
+.dark {
+    color-scheme: dark;
+}
+
+body {
+    @apply transition-colors duration-300;
+}
+
+/* 字体大小设置 */
+html.font-size-small {
+    font-size: 14px;
+}
+
+html.font-size-medium {
+    font-size: 16px;
+}
+
+html.font-size-large {
+    font-size: 18px;
+}
+
+/* 确保所有文本元素继承字体大小 */
+html.font-size-small,
+html.font-size-medium,
+html.font-size-large {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+html.font-size-small body {
+    font-size: 0.875rem;
+}
+
+html.font-size-medium body {
+    font-size: 1rem;
+}
+
+html.font-size-large body {
+    font-size: 1.125rem;
 }

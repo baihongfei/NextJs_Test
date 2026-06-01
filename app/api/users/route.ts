@@ -1,19 +1,21 @@
 import { NextResponse } from 'next/server';
-import { Role, Permission, ROLE_PERMISSIONS, ROLE_INFO } from '../../../types/permission';
-
-let users = [
-  { id: '1', username: 'admin', password: '123456', role: 'super_admin' as Role, email: 'admin@example.com', status: 'active' },
-  { id: '2', username: 'manager', password: '123456', role: 'admin' as Role, email: 'manager@example.com', status: 'active' },
-  { id: '3', username: 'user', password: '123456', role: 'user' as Role, email: 'user@example.com', status: 'active' },
-  { id: '4', username: 'guest', password: '123456', role: 'guest' as Role, email: 'guest@example.com', status: 'active' },
-];
+import { Role, ROLE_PERMISSIONS, ROLE_INFO } from '@/types/permission';
+import { 
+  getUsers, 
+  findUserByUsername, 
+  addUser, 
+  updateUser as updateUserData, 
+  deleteUser as deleteUserData,
+  UserData 
+} from '@/lib/sharedUsers';
 
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const role = searchParams.get('role') as Role;
   const search = searchParams.get('search');
   
-  let filteredUsers = [...users];
+  const allUsers = await getUsers();
+  let filteredUsers = [...allUsers];
 
   if (role) {
     filteredUsers = filteredUsers.filter(u => u.role === role);
@@ -44,14 +46,14 @@ export async function POST(request: Request) {
     const body = await request.json();
     const { username, password, role, email } = body;
 
-    if (users.find(u => u.username === username)) {
+    if (await findUserByUsername(username)) {
       return NextResponse.json({
         success: false,
         message: 'Username already exists'
       }, { status: 400 });
     }
 
-    const newUser = {
+    const newUser: UserData = {
       id: `user_${Date.now()}`,
       username,
       password,
@@ -60,7 +62,7 @@ export async function POST(request: Request) {
       status: 'active'
     };
 
-    users.push(newUser);
+    await addUser(newUser);
 
     return NextResponse.json({
       success: true,
@@ -84,23 +86,22 @@ export async function PUT(request: Request) {
     const body = await request.json();
     const { id, ...updates } = body;
 
-    const userIndex = users.findIndex(u => u.id === id);
-    if (userIndex === -1) {
+    const updatedUser = await updateUserData(id, updates);
+
+    if (!updatedUser) {
       return NextResponse.json({
         success: false,
         message: 'User not found'
       }, { status: 404 });
     }
 
-    users[userIndex] = { ...users[userIndex], ...updates };
-
     return NextResponse.json({
       success: true,
       message: 'User updated successfully',
       user: {
-        ...users[userIndex],
-        permissions: ROLE_PERMISSIONS[users[userIndex].role],
-        roleInfo: ROLE_INFO[users[userIndex].role]
+        ...updatedUser,
+        permissions: ROLE_PERMISSIONS[updatedUser.role],
+        roleInfo: ROLE_INFO[updatedUser.role]
       }
     });
   } catch (error) {
@@ -116,15 +117,14 @@ export async function DELETE(request: Request) {
     const { searchParams } = new URL(request.url);
     const id = searchParams.get('id');
 
-    const userIndex = users.findIndex(u => u.id === id);
-    if (userIndex === -1) {
+    const success = await deleteUserData(id || '');
+
+    if (!success) {
       return NextResponse.json({
         success: false,
         message: 'User not found'
       }, { status: 404 });
     }
-
-    users.splice(userIndex, 1);
 
     return NextResponse.json({
       success: true,

@@ -2,7 +2,7 @@
 
 import { useMemo } from 'react';
 import { MenuItem as MenuItemType } from '../types/permission';
-import { Home, User, Settings, Users, Shield, Key } from 'lucide-react';
+import { Home, Users, Shield, Key } from 'lucide-react';
 
 export const MENU_CONFIG: MenuItemType[] = [
   {
@@ -11,20 +11,6 @@ export const MENU_CONFIG: MenuItemType[] = [
     icon: <Home size={20} />,
     path: '/dashboard',
     permission: 'dashboard:view'
-  },
-  {
-    key: 'profile',
-    label: 'profile',
-    icon: <User size={20} />,
-    path: '/profile',
-    permission: 'profile:view'
-  },
-  {
-    key: 'settings',
-    label: 'settings',
-    icon: <Settings size={20} />,
-    path: '/settings',
-    permission: 'settings:view'
   },
   {
     key: 'users',

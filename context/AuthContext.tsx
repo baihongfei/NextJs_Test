@@ -16,7 +16,6 @@ interface AuthContextType {
   permissions: Permission[];
   loading: boolean;
   login: (username: string, password: string, remember: boolean) => Promise<{ success: boolean; message: string }>;
-  register: (username: string, password: string) => Promise<{ success: boolean; message: string }>;
   logout: () => Promise<void>;
   isAuthenticated: boolean;
   hasPermission: (permission: Permission) => boolean;
@@ -50,7 +49,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const login = async (username: string, password: string, remember: boolean) => {
     try {
-      const res = await fetch('/api/permissions', {
+      const res = await fetch('/api/auth/login', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ username, password })
@@ -68,21 +67,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       } else {
         return { success: false, message: data.message };
       }
-    } catch (error) {
-      return { success: false, message: 'Network error' };
-    }
-  };
-
-  const register = async (username: string, password: string) => {
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ username, password })
-      });
-      
-      const data = await res.json();
-      return { success: data.success, message: data.message };
     } catch (error) {
       return { success: false, message: 'Network error' };
     }
@@ -128,7 +112,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         permissions,
         loading,
         login,
-        register,
         logout,
         isAuthenticated: !!user,
         hasPermission,

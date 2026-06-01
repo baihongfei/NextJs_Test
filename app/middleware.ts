@@ -3,7 +3,7 @@ import type { NextRequest } from 'next/server';
 import { getToken } from '../lib/auth';
 import { ROLE_PERMISSIONS, Role, Permission } from '../types/permission';
 
-const authRoutes = ['/login', '/register'];
+const authRoutes = ['/login'];
 
 const routePermissionMap: Record<string, Permission> = {
   '/dashboard': 'dashboard:view',
@@ -32,7 +32,7 @@ export function middleware(request: NextRequest) {
     }
   }
 
-  if (token && path !== '/login' && path !== '/register') {
+  if (token && path !== '/login') {
     const userInfo = getUserInfoFromToken(token);
     if (userInfo) {
       const requiredPermission = routePermissionMap[path];
