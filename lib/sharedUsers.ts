@@ -35,9 +35,9 @@ export const getUsers = async (): Promise<UserData[]> => {
     
     try {
       const data = await fs.readFile(DATA_FILE, 'utf-8');
-      const users = JSON.parse(data);
+      const users = JSON.parse(data) as UserData[];
       console.log('[Users] Loaded users from file:', users.length);
-      console.log('[Users] User list:', users.map(u => u.username));
+      console.log('[Users] User list:', users.map((u: UserData) => u.username));
       return users.length > 0 ? users : DEFAULT_USERS;
     } catch (readError) {
       console.log('[Users] File not found or invalid, using defaults');
